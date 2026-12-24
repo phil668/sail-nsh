@@ -2,20 +2,34 @@ import { colorScheme, effect, keymap, mount, platform, Scroll, Text, View } from
 import { Application, currentWindow, Menu as DesktopMenu, Window } from "nsh/desktop";
 import {
   activeSection,
+  isCommandPaletteOpen,
   SECTIONS,
   selectSection,
+  setCommandPaletteOpen,
   toggleAppearance,
   type SectionId,
 } from "./src/store";
 import {
   DataDisplaySection,
+  DesktopKitSection,
   FeedbackSection,
   FormSection,
   FoundationsSection,
   GeneralSection,
   NavigationSection,
 } from "./src/pages/ShowcaseSections";
-import { Button, colorMotion, Icon, IconButton, sailFocusRing, ToastViewport, Tooltip } from "./src/ui";
+import {
+  Button,
+  colorMotion,
+  CommandPalette,
+  Icon,
+  IconButton,
+  sailFocusRing,
+  toast,
+  ToastViewport,
+  Tooltip,
+  type CommandItem,
+} from "./src/ui";
 
 function DesktopTitleBar() {
   const win = currentWindow();
@@ -41,6 +55,14 @@ function DesktopTitleBar() {
       </View>
 
       <View class="flex-row items-center gap-2">
+        <Button
+          size="sm"
+          variant="outline"
+          icon="search"
+          label={`Command  ${keymap.label("mod+k")}`}
+          accessibilityLabel="Open command palette"
+          onPress={() => setCommandPaletteOpen(true)}
+        />
         <IconButton
           icon={colorScheme() === "dark" ? "sun" : "moon"}
           size="sm"
@@ -132,6 +154,8 @@ function ActivePageBody() {
         return <DataDisplaySection />;
       case "feedback":
         return <FeedbackSection />;
+      case "desktop":
+        return <DesktopKitSection />;
     }
   };
 
@@ -153,7 +177,46 @@ function SailShowcaseApp() {
   for (const section of SECTIONS) {
     keymap.bind(section.shortcut, () => selectSection(section.id));
   }
+  keymap.bind("mod+k", () => setCommandPaletteOpen(!isCommandPaletteOpen()));
   keymap.bind("mod+shift+d", toggleAppearance);
+
+  const commandItems = (): CommandItem[] => [
+    ...SECTIONS.map((s) => ({
+      id: `section:${s.id}`,
+      label: `Go to ${s.label}`,
+      group: "Navigation",
+      shortcut: s.shortcut,
+      checked: activeSection() === s.id,
+      keywords: [s.id, s.subtitle],
+    })),
+    {
+      id: "action:toggle-theme",
+      label: colorScheme() === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode",
+      group: "Appearance",
+      shortcut: "mod+shift+d",
+      keywords: ["theme", "dark", "light", "appearance"],
+    },
+    {
+      id: "action:toast",
+      label: "Send Test Notification",
+      group: "Actions",
+      keywords: ["toast", "message", "ping"],
+    },
+  ];
+
+  const runCommand = (id: string) => {
+    if (id.startsWith("section:")) {
+      selectSection(id.slice("section:".length) as SectionId);
+      return;
+    }
+    if (id === "action:toggle-theme") {
+      toggleAppearance();
+      return;
+    }
+    if (id === "action:toast") {
+      toast.success("Command executed", "Triggered from Sail CommandPalette.");
+    }
+  };
 
   // Maintain a complete native desktop application menu.
   effect(() => {
@@ -189,6 +252,11 @@ function SailShowcaseApp() {
         label: "View",
         submenu: [
           {
+            label: "Command Palette…",
+            shortcut: "mod+k",
+            onSelect: () => setCommandPaletteOpen(true),
+          },
+          {
             label: isDark ? "Switch to Light Mode" : "Switch to Dark Mode",
             shortcut: "mod+shift+d",
             onSelect: toggleAppearance,
@@ -223,6 +291,12 @@ function SailShowcaseApp() {
         <SidebarNav />
         <ActivePageBody />
       </View>
+      <CommandPalette
+        open={isCommandPaletteOpen()}
+        onOpenChange={setCommandPaletteOpen}
+        items={commandItems()}
+        onSelect={runCommand}
+      />
       <ToastViewport placement="bottomRight" />
     </View>
   );

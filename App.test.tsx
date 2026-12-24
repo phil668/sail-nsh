@@ -38,6 +38,19 @@ describe("Sail NSH Desktop Component Library", () => {
 
     await app.press("role:button[Create Workspace]");
     await app.waitFor("Saved Treasury Hub · sg · 12 seats");
+
+    // DatePicker preset selection and clear
+    await app.press("label:Settlement Date");
+    await app.waitFor("Year End");
+    await app.press("Year End");
+    await app.waitFor("2026-12-31");
+
+    // Search submit & CheckTagGroup toggle
+    await app.type("label:Quick Search", "HKG-001");
+    await app.press("role:button[Search]");
+    await app.waitFor("Last search: HKG-001");
+    await app.press("role:button[Singapore]");
+    await app.waitFor("Selected filters: hk, desktop, sg");
   });
 
   test("Navigation: Tabs, SegmentedControl, Breadcrumb, and Menu selection", async () => {
@@ -55,15 +68,29 @@ describe("Sail NSH Desktop Component Library", () => {
     await app.waitFor("Duplicate");
     await app.press("Duplicate");
     await app.waitFor("Duplicated document");
+
+    // Pagination page change & Next button
+    await app.press("label:Next page >> nth=0");
+    await app.waitFor("Current page: 3");
+
+    // Steps interactive advance
+    await app.press("role:button[Next Step]");
+    await app.waitFor("Approval");
   });
 
-  test("Data Display: DataTable renders rows and Tag closes", async () => {
+  test("Data Display: DataTable renders rows, Tag closes, and Collapse toggles", async () => {
     const app = await open("./App.tsx", DESKTOP);
     await app.press("role:button[Data Display]");
     await app.waitFor("HK Treasury Main");
 
     await app.press("label:Remove Treasury");
     await app.waitFor("Restore tags");
+
+    // Collapse expands second panel
+    await app.press("Keyboard & Focus Contract");
+    await app.waitFor(
+      "Every interactive control wraps its nsh/base primitive to preserve native keyboard focus rings, accessible roles, and overlay focus restoration.",
+    );
   });
 
   test("Feedback & Overlays: Dialog form, native AlertDialog, Drawer, Popover, and Toast", async () => {
@@ -98,6 +125,34 @@ describe("Sail NSH Desktop Component Library", () => {
     await app.waitFor("Quick Summary");
     await app.press("role:button[Ping Toast]");
     await app.waitFor("Popover action triggered");
+
+    // Popconfirm inline confirmation & Progress increment
+    await app.press("role:button[Popconfirm]");
+    await app.waitFor("Remove cached bundle?");
+    await app.press("role:button[Remove]");
+    await app.waitFor("Popconfirm: Removed cached bundle");
+
+    await app.press("role:button[+15%]");
+    await app.waitFor("83%");
+  });
+
+  test("Desktop Kit: CommandPalette, Tree selection, ContextMenu, and Slider/ShortcutInput", async () => {
+    const app = await open("./App.tsx", DESKTOP);
+    // Open CommandPalette from titlebar trigger and navigate to Desktop Kit
+    await app.press("label:Open command palette");
+    await app.waitFor("Go to Desktop Kit");
+    await app.press("Go to Desktop Kit");
+    await app.waitFor("Toolbar & Command Palette (⌘K)");
+
+    // Select another file in the Tree
+    await app.press("DatePicker.tsx");
+    await app.waitFor("DatePicker.tsx");
+
+    // Right-click ContextMenu on the inspector pane and choose Rename File
+    await app.rightClick("Right-click inside the inspector pane to open ContextMenu");
+    await app.waitFor("Rename File");
+    await app.press("Rename File");
+    await app.waitFor("Renamed DatePicker.tsx");
   });
 
   test("Appearance: switches between light and dark theme cleanly", async () => {

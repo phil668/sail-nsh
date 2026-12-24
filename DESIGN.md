@@ -51,11 +51,16 @@ All component and page colors consume semantic tokens from `theme.json`; raw hex
 | Switch track & thumb toggle | Transition (`transition-colors`, `transition-transform`) | `fast` (`180ms`), `ease-in-out` | Instant position & color |
 | Checkbox / Radio indicator toggle | Transition (`transition-all`) | `fast` (`180ms`), `ease-out` | Instant |
 | Tabs active indicator | `nsh/base` `Tabs` native `indicatorClass` | `base` (`240ms`), `ease-in-out` | Instant jump |
-| Menu / Dropdown / Select / Popover popup | `popupStartingClass` / `popupEndingClass` + `transition-all` | Enter `fast` (`180ms`, `opacity-0 scale-95 -translate-y-1`), exit `instant` (`120ms`) | Instant appear/disappear (`scale-100 translate-y-0`) |
+| Menu / Dropdown / Select / DatePicker / Popover popup | `popupStartingClass` / `popupEndingClass` + `transition-all` | Enter `fast` (`180ms`, `opacity-0 scale-95 -translate-y-1`), exit `instant` (`120ms`) | Instant appear/disappear (`scale-100 translate-y-0`) |
 | Tooltip show / hide | `startingClass` / `endingClass` + `transition-all` | `instant` (`120ms`), `opacity-0 scale-95` | Instant |
 | Dialog open / close | `nsh/base` `Dialog` `animation="fade"` | Built-in fade transition | Reduced/instant via system `reduceMotion()` |
 | Drawer (`Sheet`) open / close | `nsh/base` `Sheet` native edge slide | Edge sheet animation | Reduced/instant via system `reduceMotion()` |
 | Toast / Message stack | `nsh/base` `ToastStack` `motion` + `Toast` `startingClass` / `endingClass` | `duration: 240`, `exitDuration: 180`, slide + fade | Instant |
+| Collapse / Accordion expand & chevron | `AccordionPanel reveal` native spring + `group-aria-expanded:rotate-90` | Critically damped spring + `200ms` chevron rotation | Instant open/close & rotation |
+| Pagination & Steps state transitions | `controlPressMotion` & `colorMotion` | Hover `120ms`, press `0.97` `150ms`, connector color `150ms` | Instant (`scale-100`) |
+| Progress / Skeleton / Loading overlay | `transition-all` (`200ms`), `animate-pulse`, `animate-spin` | Smooth fill advance, gentle skeleton pulse, brand spinner | Instant progress width; static skeleton & spinner |
+| Popconfirm / CheckTag / TimePicker | `sailPopupStarting` / `sailPopupEnding`, `controlPressMotion`, `colorMotion` | Enter `150ms`, press `0.97`, focus segment highlight `150ms` | Instant (`scale-100`, no translate) |
+| CommandPalette / ContextMenu / Tree / SplitPane / Slider | `Dialog` fade, `sailPopupStarting`, `Tree reveal` spring, 1:1 UI-thread drag | Native spring expand & 1:1 drag follow; hover wash `150ms` | Instant open/close & expand |
 | Loading spinner | `animationName: "spin"` (`animate-spin`) | `1000ms`, linear infinite | Static indicator (`motion-reduce:animate-none`) |
 | Sidebar category selection | Transition (`transition-colors`) | `instant` (`120ms`), `ease-out` | Instant |
 | Theme switch (Light / Dark) | Native NSH token restyle (`setColorScheme`) | Native single-commit token update | Instant |

@@ -7,7 +7,8 @@ export type SectionId =
   | "form"
   | "navigation"
   | "data"
-  | "feedback";
+  | "feedback"
+  | "desktop";
 
 export interface SectionMeta {
   id: SectionId;
@@ -60,9 +61,17 @@ export const SECTIONS: SectionMeta[] = [
     icon: "bell",
     shortcut: "mod+6",
   },
+  {
+    id: "desktop",
+    label: "Desktop Kit",
+    subtitle: "CommandPalette (⌘K), ContextMenu, Tree, SplitPane, Toolbar, Slider, and ShortcutInput",
+    icon: "panel-right",
+    shortcut: "mod+7",
+  },
 ];
 
 const currentSection = signal<SectionId>("general");
+const commandPaletteOpen = signal(false);
 
 /** Currently active showcase section (reactive). */
 export const activeSection = () => currentSection();
@@ -70,6 +79,14 @@ export const activeSection = () => currentSection();
 /** Navigates to another showcase section. */
 export function selectSection(id: SectionId) {
   currentSection.set(id);
+}
+
+/** Whether the global CommandPalette is open (reactive). */
+export const isCommandPaletteOpen = () => commandPaletteOpen();
+
+/** Sets global CommandPalette visibility. */
+export function setCommandPaletteOpen(open: boolean) {
+  commandPaletteOpen.set(open);
 }
 
 /** Toggles between light and dark Sail themes. */
