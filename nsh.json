@@ -1,8 +1,11 @@
 {
-  "name": "Sail NSH",
-  "id": "com.sail.nsh.ui",
+  "name": "sail-nsh",
   "version": "1.0.0",
-  "build": 1,
-  "theme": "theme.json",
-  "appearance": "system"
+  "nsh": ">=0.11",
+  "exports": {
+    "sail-nsh": "src/index.ts",
+    "sail-nsh/icons": "src/Icon.tsx",
+    "sail-nsh/motion": "src/motion.ts",
+    "sail-nsh/platform": "src/platform.ts"
+  }
 }

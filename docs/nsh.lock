@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "sail-nsh",
+      "version": "1.0.0",
+      "path": "..",
+      "exports": {
+        "sail-nsh": "src/index.ts",
+        "sail-nsh/icons": "src/Icon.tsx",
+        "sail-nsh/motion": "src/motion.ts",
+        "sail-nsh/platform": "src/platform.ts"
+      }
+    }
+  ]
+}

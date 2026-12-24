@@ -1,0 +1,13 @@
+{
+  "name": "Sail NSH Docs",
+  "id": "com.sail.nsh.docs",
+  "version": "1.0.0",
+  "build": 1,
+  "theme": "../theme.json",
+  "appearance": "system",
+  "dependencies": {
+    "sail-nsh": {
+      "path": ".."
+    }
+  }
+}

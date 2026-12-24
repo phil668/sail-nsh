@@ -1,18 +1,20 @@
 # Sail NSH Design System (`DESIGN.md`)
 
-Desktop-first Native Shell (NSH) component library aligned with **Sail Design for Web** (`Figma: Sail-Design-for-Web`, `sail/packages/scss/tokens/web/default`) and built strictly on `nsh/base` semantics and NSH Design & Coding Guides.
+Unified **Desktop + Mobile** Native Shell (NSH) component library aligned with **Sail Design for Web** (`Figma: Sail-Design-for-Web`) and **Sail Design for Mobile** (`Figma: [New] Sail-Design-for-Mobile`), built strictly on `nsh/base` / `nsh/mobile` / `nsh/desktop` semantics and NSH Design & Coding Guides.
 
-## 1. Targets & Density
+## 1. Targets & Adaptive Density (`src/platform.ts`)
 
-- **Primary targets**: Desktop (`macos`, `windows`, `linux`) and desktop `web`.
-- **Control size scale** (shared across `Button`, `IconButton`, `Input`, `InputNumber`, `Select`):
-  - `sm`: height `24pt` (`min-h-6`), `text-xs`, horizontal padding `8pt` (`px-2`), icon `14pt`
-  - `md` (default): height `32pt` (`min-h-8`), `text-sm`, horizontal padding `12pt` (`px-3`), icon `16pt`
-  - `lg`: height `40pt` (`min-h-10`), `text-base`, horizontal padding `16pt` (`px-4`), icon `18pt`
+- **Supported targets**:
+  - **Desktop & Desktop Web** (`macos`, `windows`, `linux`, desktop `web`): compact pointer density, hover/focus-visible feedback, keyboard shortcuts, anchored popovers, resizable panes, context menus.
+  - **Mobile** (`ios`, `android`, mobile `web`): touch-first density (≥ `44pt` iOS / `48dp` Android touch targets), `16pt` readable body text, native `Haptics`, bottom `Sheet` overlays, `NavBar` / `TabBar` navigation.
+- **Control size scale** (shared across `Button`, `IconButton`, `Input`, `Select`, `DatePicker`):
+  - **Desktop**: `sm` `24pt` (`min-h-6`), `md` `32pt` (`min-h-8`), `lg` `40pt` (`min-h-10`)
+  - **Mobile**: `sm` `36pt` (`min-h-9`), `md` `44pt` (`min-h-11`), `lg` `48pt` (`min-h-12`)
+- **Overlay adaptation**: `Select`, `Menu`, `DatePicker`, and `Drawer` automatically adapt between anchored popovers / trailing drawers on desktop and bottom sheets with scrim backdrop + swipe-to-dismiss on mobile (`adaptivePresentation()`).
 - **Radii** (defined in `theme.json`):
   - `--radius-micro`: `2pt` (`0.125rem`) — square tags, compact chips
   - `--radius`: `4pt` (`0.25rem`) — controls, inputs, cards, popups, dialogs (Sail `shape-tiny`)
-  - `--radius-lg`: `8pt` (`0.5rem`) — large containers and sheets (Sail `shape-base`)
+  - `--radius-lg`: `8pt` (`0.5rem`) — large containers, mobile sheets, mobile dialogs (Sail `shape-base`)
   - `--radius-full`: `999px` — pills, switches, radios, avatars, round buttons
 
 ## 2. Semantic Color Tokens (`theme.json`)
@@ -27,11 +29,11 @@ All component and page colors consume semantic tokens from `theme.json`; raw hex
 
 ## 3. Architecture & `ui` Layer Contract
 
-- Every reusable control lives in `src/ui/` and wraps its `nsh/base` counterpart (`Button`, `Link`, `Input`, `NumberInput`, `Checkbox`, `RadioGroup`/`Radio`, `Switch`, `Select`, `Tabs`/`Tab`, `Menu`/`MenuItem`/`Submenu`, `Dialog`/`AlertDialog`, `Sheet`, `Popover`, `Tooltip`, `ToastStack`/`Toast`, `Avatar`/`AvatarGroup`, `DataTable`, `ToggleGroup`/`Toggle`).
-- Icons come solely from `src/ui/Icon.tsx` (unified 24x24 Lucide-style SVG templates tinted via reactive `token(...)`). No text glyphs (`▾`, `›`, `✕`, `✓`) or emoji are used as GUI icons.
-- Feature pages (`App.tsx`, `pages/`) import only from `src/ui/` and `nsh` layout primitives; they never import controls directly from `nsh/base`.
+- Every reusable control lives in `src/` (exported via `nsh.json` as `"sail-nsh"`) and wraps its `nsh/base` / `nsh/mobile` counterpart (`Button`, `Link`, `Input`, `NumberInput`, `Checkbox`, `RadioGroup`/`Radio`, `Switch`, `Select`, `Tabs`/`Tab`, `Menu`/`MenuItem`/`Submenu`, `Dialog`/`AlertDialog`, `Sheet`, `Popover`, `Tooltip`, `ToastStack`/`Toast`, `Avatar`/`AvatarGroup`, `DataTable`, `ToggleGroup`/`Toggle`, `TabBar`, `List`).
+- Icons come solely from `src/Icon.tsx` backed by Sail Design for Web's official 56-icon SVG set (`src/sailIcons.ts`, `@sail/ui-web@1.11.0`, Figma `Sail-Design-for-Web`) tinted via reactive `token(...)`. No text glyphs (`▾`, `›`, `✕`, `✓`) or emoji are used as GUI icons.
+- Consumer apps (`docs/App.tsx`, `docs/src/pages/`) import only from `"sail-nsh"` and `nsh` layout primitives; they never import controls directly from `nsh/base`.
 
-## 4. Motion Tokens (`src/ui/motion.ts`)
+## 4. Motion Tokens (`src/motion.ts`)
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -62,5 +64,15 @@ All component and page colors consume semantic tokens from `theme.json`; raw hex
 | Popconfirm / CheckTag / TimePicker | `sailPopupStarting` / `sailPopupEnding`, `controlPressMotion`, `colorMotion` | Enter `150ms`, press `0.97`, focus segment highlight `150ms` | Instant (`scale-100`, no translate) |
 | CommandPalette / ContextMenu / Tree / SplitPane / Slider | `Dialog` fade, `sailPopupStarting`, `Tree reveal` spring, 1:1 UI-thread drag | Native spring expand & 1:1 drag follow; hover wash `150ms` | Instant open/close & expand |
 | Loading spinner | `animationName: "spin"` (`animate-spin`) | `1000ms`, linear infinite | Static indicator (`motion-reduce:animate-none`) |
-| Sidebar category selection | Transition (`transition-colors`) | `instant` (`120ms`), `ease-out` | Instant |
+| Sidebar component navigation (`NavItem`) | Transition (`transition-colors`) on background wash, leading brand bar & text | `instant` (`120ms`), `ease-out`; row deepens on press without scaling | Instant |
+| Sidebar component filter (`Input`) | Immediate reactive list filter with border focus transition (`transition-colors`) | `instant` (`120ms`), `ease-out` | Instant |
 | Theme switch (Light / Dark) | Native NSH token restyle (`setColorScheme`) | Native single-commit token update | Instant |
+| Platform mode switch (Desktop / Mobile preview) | `SegmentedControl` toggle + reactive `uiPlatform()` density update | `instant` (`120ms`) toggle wash + instant layout adapt | Instant |
+| Doc page mode tabs (`Examples` / `API`) | `Tabs` native `indicatorClass` sliding bar | `base` (`240ms`), `ease-in-out` | Instant jump |
+| API code snippet copy button | `controlPressMotion` + icon swap (`copy` → `check`) + `Toast` confirmation | `fast` (`180ms`) press settle; `2000ms` reset | Instant |
+| Mobile `Popup` / `ActionSheet` / `Picker` sheet | `nsh/base` `Sheet` native edge slide & swipe spring + backdrop fade | Built-in native sheet spring + scrim fade | Instant appear/disappear via `reduceMotion()` |
+| Mobile `Overlay` scrim | `nsh/base` `Dialog` `animation="fade"` | Built-in fade transition | Instant |
+| Mobile `Cell` / `GridItem` / `List` row press | `colorMotion` background wash (`active:bg-surface-active`) without scaling | `instant` (`120ms`), `ease-out` | Instant |
+| Mobile `TabBar` active tab switch | Native `nsh/mobile` `TabBar` on iOS/Android; `Tabs` indicator & tint swap in web/desktop preview | `fast` (`180ms`), `ease-out` | Instant |
+| Mobile `Stepper` +/- press | `controlPressMotion` + native `Haptics.selection()` on iOS/Android | `instant` (`120ms`) wash + `0.97` press settle | Instant (`scale-100`) |
+| Mobile `NoticeBar` dismiss | Conditional unmount (`<If>`) + close button `iconPressMotion` | `instant` (`120ms`) | Instant |
